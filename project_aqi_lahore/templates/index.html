@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lahore AQI Predictor</title>
+  <style>
+    body { font-family: Verdana, sans-serif; background: #eef1f2; color: #1d2b33; max-width: 720px; margin: auto; padding: 20px; }
+    h1 { border-bottom: 10px solid; border-image: linear-gradient(90deg, #00a65a 16%, #f2d000 16% 33%, #f08000 33% 50%, #d02b2b 50% 66%, #803090 66% 83%, #70102a 83%) 1; padding-bottom: 8px; }
+    form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    input { width: 100%; box-sizing: border-box; padding: 8px; margin-top: 4px; }
+    button { padding: 12px; background: #1d2b33; color: white; border: 0; cursor: pointer; }
+    .box { background: white; padding: 16px; margin: 16px 0; border-left: 6px solid #1d2b33; }
+    .error { border-color: #d02b2b; }
+  </style>
+</head>
+<body>
+  <h1>Lahore AQI Predictor</h1>
+  <p>Student project trained on <b>synthetic data</b>. Not for real health decisions.</p>
+
+  {% if errors %}
+    <div class="box error">{% for e in errors %}<div>{{ e }}</div>{% endfor %}</div>
+  {% endif %}
+
+  {% if result %}
+    <div class="box">
+      <h2>Predicted AQI: {{ result.aqi }}</h2>
+      <p><b>Category (classifier):</b> {{ result.category }}</p>
+      <p><b>Main pollutant:</b> {{ result.main }}</p>
+      <p><b>Advice:</b> {{ result.advice }}</p>
+      <small>Formula check: AQI {{ result.formula_aqi }} ({{ result.formula_category }})</small>
+    </div>
+  {% endif %}
+
+  <form method="post">
+    {% for name, label in labels.items() %}
+      <label>{{ label }}
+        <input type="number" step="{{ 1 if name == 'month' else 'any' }}" name="{{ name }}" required
+               min="{{ limits[name][0] }}" max="{{ limits[name][1] }}" value="{{ form.get(name, '') }}">
+      </label>
+    {% endfor %}
+    <button type="submit">Predict AQI</button>
+  </form>
+</body>
+</html>
